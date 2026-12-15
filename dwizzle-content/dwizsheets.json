@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "updated": "14 Dec 2026",
+  "lands": [
+    { "name": "Garden", "stickers": ["🌻", "🦋", "🐞", "🐝", "🌷", "🐌"] },
+    { "name": "Ocean",  "stickers": ["🐠", "🐙", "🐬", "🦀", "🐳", "🐚"] },
+    { "name": "Jungle", "stickers": ["🦁", "🐵", "🐸", "🐯", "🐘", "🐍"] },
+    { "name": "Sky",    "stickers": ["🌈", "🎈", "🦅", "☀️", "🌙", "☁️"] },
+    { "name": "Space",  "stickers": ["🚀", "🌟", "👽", "🛰️", "🌍", "☄️"] },
+    {
+      "name": "Farm",
+      "stickers": ["🐄", "🐖", "🐑", "🐓", "🐴", "🚜"],
+      "sheets": [
+        {
+          "questions": [
+            { "puzzle": "pick", "ask": "Which animal gives us milk?", "options": ["🐄", "🐓", "🐖"], "answer": "🐄" },
+            { "puzzle": "pick", "ask": "Which one lays eggs?", "options": ["🐑", "🐓", "🐴"], "answer": "🐓" },
+            { "puzzle": "count", "level": 1 },
+            { "puzzle": "pattern" },
+            { "puzzle": "pick", "ask": "Which one is a machine?", "options": ["🚜", "🐖", "🐑", "🐴"], "answer": "🚜", "skill": "odd" },
+            { "puzzle": "memory" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dwizzle – Sr KG puzzles</title>
+<meta name="claude:search" content="Dwizzle is a free logic puzzle game for Senior KG children aged 5 to 6. Each child has a profile and moves along a map of DwizSheets, each a set of six puzzles, collecting a sticker for every DwizSheet finished. Spoken picture puzzles cover patterns, odd one out, more or fewer, shadows, counting, missing numbers, sizes and memory pairs. Difficulty adapts to the child, and a parent area shows weekly progress, practice tips and a daily play limit. Similar to kindergarten reasoning worksheets and brain-training apps for kids.">
+<style>@font-face{font-family:"Baloo 2";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/baloo-2-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Baloo 2";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/baloo-2-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Baloo 2";font-weight:800;font-style:normal;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format("woff2")}</style>
+<style>
+:root{
+  --bg:#DDF1E6; --ink:#173D36; --card:#FFFFFF; --line:#B7DCC9; --muted:#4F7168;
+  --primary:#FFB627; --primary-ink:#3A2A00; --primary-shade:#D98F00;
+  --good:#1FA36B; --bad:#E4576B; --shadow-filter:brightness(0);
+  --t:clamp(60px,min(19vw,24vh),150px);
+  --n:clamp(54px,min(15vw,20vh),110px);
+  --gap:clamp(8px,2vw,22px);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#173D36; --ink:#EFFAF3; --card:#22564C; --line:#0F2E28; --muted:#A9CFC0;
+    --shadow-filter:brightness(0) invert(.92);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#173D36; --ink:#EFFAF3; --card:#22564C; --line:#0F2E28; --muted:#A9CFC0;
+  --shadow-filter:brightness(0) invert(.92);
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Baloo 2","Nunito","Trebuchet MS",system-ui,sans-serif; font-weight:500;
+  -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
+  overflow-x:hidden;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:4px solid var(--primary);outline-offset:3px}
+#app{height:100%;display:flex;flex-direction:column}
+.emo{font-size:calc(var(--t)*.56);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+
+/* shared pieces */
+.big{
+  background:var(--primary); color:var(--primary-ink); font-weight:800;
+  font-size:clamp(22px,min(5vw,7vh),38px); line-height:1;
+  padding:.55em 1.3em .5em; border-radius:999px; box-shadow:0 6px 0 var(--primary-shade);
+}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--primary-shade)}
+.quiet{
+  font-weight:700; font-size:16px; color:var(--muted);
+  padding:.5em 1.1em; border-radius:999px; border:2px solid var(--line); background:var(--card);
+}
+.quiet.on{color:var(--ink);border-color:var(--ink)}
+.icon{
+  width:48px;height:48px;border-radius:50%;background:var(--card);
+  border:2px solid var(--line);display:grid;place-items:center;flex:none;
+}
+.icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.icon.off{opacity:.4}
+.duo{display:flex;gap:8px;flex:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.hold{position:relative;overflow:hidden;touch-action:none;-webkit-touch-callout:none}
+.hold::before{content:"";position:absolute;inset:0;background:var(--primary);opacity:.45;transform:scaleX(0);transform-origin:left}
+.hold.holding::before{transform:scaleX(1);transition:transform 3s linear}
+.hold span{position:relative}
+
+/* who is playing / add a child */
+.home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.5vh,22px);padding:16px;text-align:center;overflow-y:auto}
+.mascot{width:clamp(70px,min(22vw,24vh),150px);flex:none;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+h1{margin:0;font-weight:800;font-size:clamp(32px,min(9vw,11vh),64px);line-height:.95;letter-spacing:-.01em}
+.sub{margin:0;font-weight:700;font-size:clamp(18px,3.4vh,24px);color:var(--muted)}
+.kid{
+  display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:clamp(16px,3vh,22px);
+  width:calc(var(--t)*1.15);padding:10px 6px 6px;border-radius:22px;background:var(--card);
+  border:3px solid var(--line);box-shadow:0 5px 0 var(--line);overflow-wrap:anywhere;
+}
+.kid.add{color:var(--muted);border-style:dashed;box-shadow:none}
+.kid.add .plus{font-size:calc(var(--t)*.5);line-height:1.1}
+.ava{width:calc(var(--t)*.8);height:calc(var(--t)*.8);border-radius:50%;background:var(--card);border:3px solid var(--line);display:grid;place-items:center}
+.ava .emo{font-size:calc(var(--t)*.44)}
+.ava.on{border-color:var(--primary-shade);background:var(--primary)}
+.field{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:18px;text-align:left}
+input[type=text]{
+  -webkit-user-select:text;user-select:text;font-weight:700;font-size:22px;padding:.3em .7em;
+  border-radius:14px;border:3px solid var(--line);background:var(--card);width:min(72vw,280px);
+}
+.err{margin:0;min-height:1.3em;font-weight:700;color:var(--bad)}
+
+/* map */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px}
+.top .sp{flex:1}
+.who{display:flex;align-items:center;gap:6px;font-weight:800;font-size:20px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:.05em .8em .05em .3em}
+.who .emo{font-size:30px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:.15em .8em;font-weight:700;font-size:17px}
+.mapwrap{flex:1;display:flex;align-items:center;overflow-x:auto;padding:0 max(18px,6vw);gap:clamp(20px,5vw,60px);min-height:0}
+.land{flex:none}
+.land h2{margin:0 0 clamp(8px,3vh,26px);font-weight:800;font-size:clamp(18px,4vh,28px);color:var(--muted)}
+.path{position:relative;display:flex;gap:clamp(14px,3vw,34px);padding:calc(var(--n)*.28) 0}
+.path::before{content:"";position:absolute;left:0;right:calc(-1*clamp(20px,5vw,60px));top:50%;border-top:5px dashed var(--line)}
+.land:last-child .path::before{right:0}
+.node{
+  position:relative;width:var(--n);height:var(--n);border-radius:50%;flex:none;display:grid;place-items:center;
+  background:var(--card);border:4px solid var(--line);box-shadow:0 5px 0 var(--line);
+}
+.node:nth-child(odd){transform:translateY(-22%)}
+.node:nth-child(even){transform:translateY(22%)}
+.node .emo{font-size:calc(var(--n)*.52)}
+.node .num{font-weight:800;font-size:calc(var(--n)*.36);color:var(--muted)}
+.node.done{border-color:var(--good);box-shadow:0 5px 0 var(--good)}
+.node.now{background:var(--primary);border-color:var(--primary-shade);box-shadow:0 5px 0 var(--primary-shade);animation:glow 1.5s ease-in-out infinite}
+.node.locked{opacity:.6;cursor:default}
+@keyframes glow{50%{box-shadow:0 5px 0 var(--primary-shade),0 0 0 12px rgba(255,182,39,.35)}}
+
+/* play */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(5px,1.6vw,14px);list-style:none;margin:0;padding:0;min-width:0}
+.dots li{width:clamp(12px,min(3.4vh,3.6vw),26px);height:clamp(12px,min(3.4vh,3.6vw),26px);border-radius:50%;background:var(--card);border:3px solid var(--line)}
+.dots li.done{background:var(--primary);border-color:var(--primary-shade)}
+.dots li.now{border-color:var(--ink)}
+.play{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:6px;padding:0 10px 12px;min-height:0}
+.prompt{margin:0;font-weight:700;font-size:clamp(18px,min(4.6vw,5.4vh),30px);line-height:1.1;text-align:center}
+.stim{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.8vw;max-width:100%}
+.stim .emo{font-size:calc(var(--t)*.8)}
+.slot{width:clamp(26px,min(8.4vw,13vh),84px);aspect-ratio:1;display:grid;place-items:center;flex:none}
+.slot svg{width:100%;height:100%}
+.slot.q{border:3px dashed var(--muted);border-radius:22%;font-weight:800;font-size:clamp(16px,5vh,34px);color:var(--muted)}
+.slot.digit{font-weight:800;font-size:clamp(20px,min(6.4vw,10vh),52px);line-height:1}
+.heap{display:grid;grid-template-columns:repeat(5,auto);gap:.1em .35em;font-size:clamp(24px,min(6.4vw,10vh),50px);line-height:1.15;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:var(--gap);justify-content:center;align-items:stretch}
+.opt{
+  width:var(--t);height:var(--t);border-radius:22%;background:var(--card);
+  border:3px solid var(--line);box-shadow:0 5px 0 var(--line);
+  display:grid;place-items:center;transition:transform .12s;
+}
+.opt svg{width:66%;height:66%}
+.opt .num{font-weight:800;font-size:calc(var(--t)*.5);line-height:1}
+.opt:active{transform:translateY(3px)}
+.opt.wide{width:clamp(104px,27vw,230px);height:auto;min-height:var(--t);padding:8px;border-radius:20px}
+.emo.shadow{filter:var(--shadow-filter)}
+.grp{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;font-size:clamp(18px,min(4.4vw,6.5vh),34px);line-height:1.15;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.opt.right{border-color:var(--good);box-shadow:0 5px 0 var(--good);animation:pop .45s}
+.opt.wrong{border-color:var(--bad);box-shadow:none;opacity:.45;animation:shake .35s}
+.opt.hint{border-color:var(--primary);box-shadow:0 5px 0 var(--primary-shade);animation:nudge 1s ease-in-out infinite}
+.card .emo{visibility:hidden}
+.card.up .emo{visibility:visible}
+.card:not(.up){background:var(--primary);border-color:var(--primary-shade);box-shadow:0 5px 0 var(--primary-shade)}
+.card:not(.up)::after{content:"?";grid-area:1/1;font-weight:800;font-size:calc(var(--t)*.5);color:var(--primary-ink)}
+.card .emo{grid-area:1/1}
+@keyframes pop{40%{transform:scale(1.14)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes nudge{50%{transform:scale(1.07)}}
+
+/* done */
+.won{display:flex;gap:clamp(4px,1.4vw,12px)}
+.won svg{width:clamp(32px,min(10vw,12vh),72px);fill:var(--card);stroke:var(--line);stroke-width:5}
+.won svg.on{fill:var(--primary);stroke:var(--primary-shade);animation:pop .5s backwards}
+.prize{display:flex;align-items:center;gap:14px;font-weight:800;font-size:clamp(20px,4vh,28px)}
+.prize .emo{font-size:clamp(54px,min(16vw,20vh),110px);animation:pop .6s .7s backwards}
+
+/* sticker book and parents */
+.page{flex:1;overflow-y:auto;padding:14px clamp(14px,5vw,56px) 28px}
+.page h2{margin:0;font-weight:800;font-size:clamp(26px,5vw,38px)}
+.page h3{margin:1em 0 .4em;font-weight:800;font-size:20px;color:var(--muted)}
+.page p{margin:.4em 0 1em;max-width:62ch;font-size:17px;line-height:1.45;color:var(--muted)}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;max-width:620px}
+.stk{aspect-ratio:1;display:grid;place-items:center;background:var(--card);border-radius:18%;border:2px solid var(--line);font-size:clamp(22px,6vw,46px)}
+.stk .emo{font-size:1em}
+.stk.no .emo{filter:var(--shadow-filter);opacity:.16}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:430px;background:var(--card);border-radius:16px;overflow:hidden;font-size:17px}
+th,td{text-align:left;padding:.5em .9em;border-bottom:2px solid var(--bg)}
+th{font-weight:700;color:var(--muted)}
+td:first-child{font-weight:700}
+.tools{margin-top:16px;justify-content:flex-start}
+.page p b{color:var(--ink)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:12px 0 6px}
+.tile{background:var(--card);border-radius:16px;padding:10px 14px}
+.tile b{display:block;font-weight:800;font-size:30px;line-height:1.1}
+.tile span{color:var(--muted);font-size:15px}
+.week{display:flex;gap:8px;height:140px;max-width:520px;background:var(--card);border-radius:16px;padding:12px 14px 8px}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:14px;color:var(--muted)}
+.day .col{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.day .barv{width:70%;max-width:40px;min-height:3px;border-radius:8px 8px 2px 2px;background:var(--line)}
+.day .barv.has{background:var(--primary)}
+.rest{margin:0;padding:0 14px 6px;font-weight:800;font-size:clamp(18px,4vh,26px);text-align:center}
+.opt .word,.stim .word{font-weight:800;font-size:calc(var(--t)*.19);line-height:1.05;overflow-wrap:anywhere;padding:0 4px}
+.stim .num{font-weight:800;font-size:calc(var(--t)*.6);line-height:1}
+
+@media (prefers-reduced-motion:reduce){
+  .mascot,.opt.right,.opt.wrong,.opt.hint,.won svg.on,.prize .emo,.node.now{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+
+/* ---------- picture library ---------- */
+var COLORS={red:'#F2545B',blue:'#3D8BFD',yellow:'#FFC533',green:'#37C871',purple:'#9B6BF2',orange:'#FF8A3D'};
+var SHAPES={
+  circle:'<circle cx="50" cy="50" r="42"/>',
+  square:'<rect x="10" y="10" width="80" height="80" rx="10"/>',
+  triangle:'<polygon points="50,8 94,90 6,90"/>',
+  star:'<polygon points="50,5 61,38 96,38 68,59 79,93 50,72 21,93 32,59 4,38 39,38"/>',
+  heart:'<path d="M50 88C10 60 4 34 22 20c14-10 26-2 28 10 2-12 14-20 28-10 18 14 12 40-28 68z"/>',
+  diamond:'<polygon points="50,5 92,50 50,95 8,50"/>'
+};
+var CATS={
+  animals:['🐶','🐱','🐘','🐟','🐢','🦋','🐰','🦆'],
+  fruits:['🍎','🍌','🍇','🍓','🍊','🍍'],
+  vehicles:['🚗','🚌','🚲','✈️','🚂','⛵']
+};
+var ALL_PICS=[].concat(CATS.animals,CATS.fruits,CATS.vehicles);
+var COUNTABLES=['⭐','🍎','🐟','🌼','🎈','🍪'];
+var AVATARS=['🐶','🐱','🐰','🐼','🦊','🐸'];
+/* New DwizSheets are downloaded from this address. It is baked into every installed app, so it must never change. */
+var CONTENT_URL='https://dwizzle.hamsway.com/dwizsheets.json';
+var BUILTIN={version:1,updated:'',lands:[
+  {name:'Garden',stickers:['🌻','🦋','🐞','🐝','🌷','🐌']},
+  {name:'Ocean',stickers:['🐠','🐙','🐬','🦀','🐳','🐚']},
+  {name:'Jungle',stickers:['🦁','🐵','🐸','🐯','🐘','🐍']},
+  {name:'Sky',stickers:['🌈','🎈','🦅','☀️','🌙','☁️']},
+  {name:'Space',stickers:['🚀','🌟','👽','🛰️','🌍','☄️']}
+]};
+var CONTENT=null, LANDS=[], STICKERS=[], SHEETS=[];
+var MAX_KIDS=4;
+var colorNames=Object.keys(COLORS), shapeNames=Object.keys(SHAPES), catNames=Object.keys(CATS);
+
+function svg(s,c,pct){return '<svg viewBox="0 0 100 100" aria-hidden="true" fill="'+COLORS[c]+'"'+(pct?' style="width:'+pct+'%;height:'+pct+'%"':'')+'>'+SHAPES[s]+'</svg>';}
+function emo(e,cls){return '<span class="emo'+(cls?' '+cls:'')+'" aria-hidden="true">'+e+'</span>';}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function rnd(n){return Math.floor(Math.random()*n);}
+function pick(a){return a[rnd(a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function sample(a,n){return shuffle(a).slice(0,n);}
+
+/* ---------- question generators (level 1 to 3) ---------- */
+var GEN={
+  pattern:function(L){
+    var unit=pick(L===1?['AB']:L===2?['ABC','AAB']:['ABB','AABB','ABC']);
+    var letters=unit.split('').filter(function(x,i,a){return a.indexOf(x)===i;});
+    var n=letters.length, mode=L===3?'both':pick(['color','shape']), toks;
+    if(mode==='color'){var s=pick(shapeNames);toks=sample(colorNames,n+1).map(function(c){return{s:s,c:c};});}
+    else if(mode==='shape'){var c=pick(colorNames);toks=sample(shapeNames,n+1).map(function(s){return{s:s,c:c};});}
+    else{var ss=sample(shapeNames,n+1),cs=sample(colorNames,n+1);toks=ss.map(function(s,i){return{s:s,c:cs[i]};});}
+    var reps=L===1?3:unit.length===4?2:3, seq=[];
+    for(var r=0;r<reps;r++)for(var k=0;k<unit.length;k++)seq.push(toks[letters.indexOf(unit[k])]);
+    if(L===2)seq=seq.slice(0,7+rnd(2));
+    var blank=L===3?unit.length+rnd(seq.length-unit.length):seq.length-1;
+    var answer=seq[blank], opts=toks.slice(0,n);
+    if(L===3)opts.push({s:toks[0].s,c:toks[1].c});
+    opts.push(toks[n]);
+    opts=opts.slice(0,4);
+    return{
+      prompt:blank===seq.length-1?'What comes next?':'Which one is missing?',
+      stim:seq.map(function(t,i){return i===blank?'<span class="slot q">?</span>':'<span class="slot">'+svg(t.s,t.c)+'</span>';}).join(''),
+      options:opts.map(function(t){return{h:svg(t.s,t.c),ok:t===answer};})
+    };
+  },
+  odd:function(L){
+    var items;
+    if(L===1){
+      var s=pick(shapeNames),c=sample(colorNames,2);
+      items=[0,1,2].map(function(){return{h:svg(s,c[0])};});items.push({h:svg(s,c[1]),ok:true});
+    }else if(L===2){
+      var sh=sample(shapeNames,2),cs=sample(colorNames,4);
+      items=cs.slice(0,3).map(function(c){return{h:svg(sh[0],c)};});items.push({h:svg(sh[1],cs[3]),ok:true});
+    }else{
+      var ct=sample(catNames,2);
+      items=sample(CATS[ct[0]],3).map(function(e){return{h:emo(e)};});items.push({h:emo(pick(CATS[ct[1]])),ok:true});
+    }
+    return{prompt:'Which one is different?',stim:'',options:items};
+  },
+  compare:function(L){
+    var e=pick(COUNTABLES),counts,ask,a;
+    if(L===1){a=1+rnd(3);counts=[a,a+2+rnd(2)];ask='more';}
+    else if(L===2){a=3+rnd(6);counts=[a,a+1+rnd(2)];ask=pick(['more','fewer']);}
+    else{counts=sample([2,3,4,5,6,7,8,9,10],3);ask=pick(['most','fewest']);}
+    var target=(ask==='more'||ask==='most')?Math.max.apply(null,counts):Math.min.apply(null,counts);
+    return{
+      prompt:'Which box has '+(L===3?'the ':'')+ask+'?',stim:'',
+      options:counts.map(function(n){
+        var h='<span class="grp" aria-hidden="true">';for(var i=0;i<n;i++)h+='<span>'+e+'</span>';
+        return{h:h+'</span>',ok:n===target,wide:true};
+      })
+    };
+  },
+  shadow:function(L){
+    var pool;
+    if(L===1)pool=shuffle(catNames).map(function(k){return pick(CATS[k]);});
+    else if(L===2)pool=sample(ALL_PICS,4);
+    else pool=sample(CATS[pick(catNames)],4);
+    var target=pool[0];
+    return{prompt:'Find the shadow.',stim:emo(target),
+      options:pool.map(function(e){return{h:emo(e,'shadow'),ok:e===target};})};
+  },
+  count:function(L){
+    var answer,stim,prompt,near;
+    if(L===3){
+      var start=1+rnd(15),blank=1+rnd(3);answer=start+blank;stim='';
+      for(var i=0;i<5;i++)stim+=i===blank?'<span class="slot q">?</span>':'<span class="slot digit">'+(start+i)+'</span>';
+      prompt='Which number is missing?';
+      near=[answer-2,answer-1,answer+1,answer+2].filter(function(x){return x>0;});
+    }else{
+      var max=L===1?5:10,e=pick(COUNTABLES);answer=1+rnd(max);
+      stim='<span class="heap" aria-hidden="true">';for(var k=0;k<answer;k++)stim+='<span>'+e+'</span>';stim+='</span>';
+      prompt='How many?';
+      near=[answer-2,answer-1,answer+1,answer+2].filter(function(x){return x>0&&x<=max+1;});
+    }
+    return{prompt:prompt,stim:stim,
+      options:[answer].concat(sample(near,2)).map(function(n){return{h:'<span class="num">'+n+'</span>',ok:n===answer,t:String(n)};})};
+  },
+  size:function(L){
+    var s=pick(shapeNames),sizes=L===1?[34,60,88]:L===2?[32,50,68,88]:[46,60,74,88];
+    var ask=L===1?'biggest':pick(['biggest','smallest']);
+    var cs=L===3?sample(colorNames,sizes.length):null,c=pick(colorNames);
+    var target=ask==='biggest'?sizes[sizes.length-1]:sizes[0];
+    return{prompt:'Which one is the '+ask+'?',stim:'',
+      options:sizes.map(function(z,i){return{h:svg(s,cs?cs[i]:c,z),ok:z===target};})};
+  },
+  memory:function(L){
+    var faces=sample(ALL_PICS,L+1);
+    return{memory:true,prompt:'Find the matching pairs.',stim:'',pairs:L+1,miss:0,open:[],
+      cards:shuffle(faces.concat(faces)).map(function(f){return{f:f,up:false,done:false};})};
+  }
+};
+var SKILLS=Object.keys(GEN);
+var SKILL_NAMES={pattern:'Patterns',odd:'Odd one out',compare:'More or fewer',shadow:'Find the shadow',count:'Counting and numbers',size:'Biggest and smallest',memory:'Memory pairs'};
+var LEVEL_NAMES=['','Starter','Growing','Confident'];
+var PRAISE=['Well done!','Great job!','Yes, that’s right!','Super!','You got it!'];
+var SET_SIZE=6;
+var TIPS={
+  pattern:'Make clap and tap patterns together and ask what comes next.',
+  odd:'Lay out four things, three of them alike, and ask which one does not belong.',
+  compare:'Make two piles of blocks or snacks and ask which pile has more.',
+  shadow:'Trace toys on paper, then match each toy to its outline.',
+  count:'Count stairs, spoons or parked cars aloud together.',
+  size:'Line up shoes or cups from smallest to biggest.',
+  memory:'Hide three small things under cups and ask where each one is.'
+};
+var DAY_NAMES=['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+/* ---------- DwizSheet content: checked strictly, because it can arrive from the internet ---------- */
+function str(x,max){return typeof x==='string'&&x.length>0&&x.length<=max;}
+function cleanQ(q){
+  if(!q||typeof q!=='object')throw 0;
+  if(q.puzzle==='pick'){
+    if(!str(q.ask,70)||!Array.isArray(q.options)||q.options.length<2||q.options.length>4)throw 0;
+    q.options.forEach(function(o,i){if(!str(o,12)||q.options.indexOf(o)!==i)throw 0;});
+    if(q.options.indexOf(q.answer)<0)throw 0;
+    var show=Array.isArray(q.show)?q.show:[];
+    if(show.length>10)throw 0;
+    show.forEach(function(x){if(!str(x,12))throw 0;});
+    return{puzzle:'pick',ask:q.ask,options:q.options.slice(),answer:q.answer,show:show.slice(),skill:SKILLS.indexOf(q.skill)>=0?q.skill:null};
+  }
+  if(SKILLS.indexOf(q.puzzle)<0)throw 0;
+  return{puzzle:q.puzzle,level:(q.level===1||q.level===2||q.level===3)?q.level:0};
+}
+function cleanContent(c){
+  try{
+    if(!c||!Array.isArray(c.lands)||!c.lands.length||c.lands.length>40)return null;
+    var lands=c.lands.map(function(l){
+      if(!l||!str(l.name,20)||!Array.isArray(l.stickers)||!l.stickers.length||l.stickers.length>12)throw 0;
+      l.stickers.forEach(function(x){if(!str(x,8))throw 0;});
+      return{name:l.name,st:l.stickers.slice(),sheets:l.stickers.map(function(_,i){
+        var sh=Array.isArray(l.sheets)?l.sheets[i]:null;
+        if(!sh)return null;
+        if(!Array.isArray(sh.questions)||!sh.questions.length||sh.questions.length>10)throw 0;
+        return{questions:sh.questions.map(cleanQ)};
+      })};
+    });
+    return{version:typeof c.version==='number'?c.version:0,updated:str(c.updated,20)?c.updated:'',lands:lands};
+  }catch(e){return null;}
+}
+function setContent(c){
+  CONTENT=c;LANDS=c.lands;STICKERS=[];SHEETS=[];
+  LANDS.forEach(function(l){STICKERS=STICKERS.concat(l.st);SHEETS=SHEETS.concat(l.sheets);});
+}
+function face(x){
+  if(/^[\x20-\x7E]+$/.test(x))return '<span class="'+(x.length<=2?'num':'word')+'">'+esc(x)+'</span>';
+  return emo(esc(x));
+}
+function pickQ(it){
+  return{prompt:it.ask,skill:it.skill,stim:it.show.map(face).join(''),
+    options:it.options.map(function(o){return{h:face(o),ok:o===it.answer,t:o};})};
+}
+
+/* ---------- saved progress (this device only) ---------- */
+var KEY='dwizzle.v2', OLD_KEY='littlelogic.v1', CKEY='dwizzle.content';
+function freshSkill(){return{level:1,up:0,down:0,n:0,first:0};}
+function fixSkills(sk){sk=sk||{};SKILLS.forEach(function(k){if(!sk[k])sk[k]=freshSkill();});return sk;}
+function newKid(name,avatar){
+  return{id:'k'+Date.now().toString(36)+rnd(1000),name:name,avatar:avatar,stars:0,sets:0,streak:0,last:'',step:0,skills:fixSkills(),days:{}};
+}
+var D={sound:true,limit:0,current:null,kids:[]};
+setContent(cleanContent(BUILTIN));
+(function loadContent(){
+  try{var raw=localStorage.getItem(CKEY);if(raw){var c=cleanContent(JSON.parse(raw));if(c)setContent(c);}}catch(e){}
+})();
+(function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){
+      var p=JSON.parse(raw);
+      D.sound=p.sound!==false;D.limit=p.limit>0?p.limit:0;D.current=p.current||null;
+      D.kids=(p.kids||[]).map(function(k){k.skills=fixSkills(k.skills);k.days=k.days||{};return k;});
+      return;
+    }
+    var old=localStorage.getItem(OLD_KEY);
+    if(old){
+      var o=JSON.parse(old);D.sound=o.sound!==false;
+      if(o.sets>0||o.stars>0){
+        var k=newKid('Player 1',AVATARS[0]);
+        k.stars=o.stars||0;k.sets=o.sets||0;k.streak=o.streak||0;k.last=o.last||'';
+        k.step=Math.min(k.sets,STICKERS.length);k.skills=fixSkills(o.skills);
+        D.kids=[k];D.current=k.id;
+      }
+    }
+  }catch(e){}
+})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+function kid(){for(var i=0;i<D.kids.length;i++)if(D.kids[i].id===D.current)return D.kids[i];return null;}
+function dayKey(offset){var d=new Date();d.setDate(d.getDate()+(offset||0));
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function plural(n,w){return n+' '+w+(n===1?'':'s');}
+function dayRec(p,offset){return (p.days&&p.days[dayKey(offset||0)])||{s:0,q:0,f:0,m:0};}
+function todayRec(p){
+  var k=dayKey(0);p.days=p.days||{};
+  if(!p.days[k]){
+    p.days[k]={s:0,q:0,f:0,m:0};
+    var keys=Object.keys(p.days);while(keys.length>60)delete p.days[keys.shift()];
+  }
+  return p.days[k];
+}
+function capped(p){return D.limit>0&&dayRec(p).s>=D.limit;}
+
+/* ---------- new DwizSheets from the internet ---------- */
+var contentStatus='';
+function fetchContent(manual){
+  if(!window.fetch)return;
+  var ctl=window.AbortController?new AbortController():null;
+  var timer=setTimeout(function(){if(ctl)ctl.abort();},8000);
+  if(manual){contentStatus='Checking…';if(screen==='parents')parents();}
+  fetch(CONTENT_URL,{cache:'no-store',signal:ctl?ctl.signal:undefined})
+    .then(function(r){if(!r.ok)throw 0;return r.text();})
+    .then(function(text){
+      if(text.length>400000)throw 0;
+      var c=cleanContent(JSON.parse(text));if(!c)throw 0;
+      var changed=JSON.stringify(c)!==JSON.stringify(CONTENT);
+      setContent(c);try{localStorage.setItem(CKEY,text);}catch(e){}
+      contentStatus=changed?'New DwizSheets added.':'DwizSheets are up to date.';
+      if(screen==='map'&&changed)map();else if(screen==='parents')parents();
+    })
+    .catch(function(){
+      if(manual){contentStatus='Could not get new DwizSheets. Using the ones saved on this device.';if(screen==='parents')parents();}
+    })
+    .then(function(){clearTimeout(timer);});
+}
+
+/* ---------- sound ---------- */
+var AC=null;
+function hush(){
+  try{
+    var cap=window.Capacitor,tts=cap&&cap.isNativePlatform&&cap.isNativePlatform()&&cap.Plugins&&cap.Plugins.TextToSpeech;
+    if(tts)tts.stop().catch(function(){});else speechSynthesis.cancel();
+  }catch(e){}
+}
+function say(text){
+  if(!D.sound)return;
+  try{
+    var cap=window.Capacitor,tts=cap&&cap.isNativePlatform&&cap.isNativePlatform()&&cap.Plugins&&cap.Plugins.TextToSpeech;
+    if(tts){
+      var go=function(){try{tts.speak({text:text,lang:'en-IN',rate:.85,pitch:1.15}).catch(function(){});}catch(e){}};
+      tts.stop().then(go,go);return;
+    }
+    speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.rate=.85;u.pitch=1.15;u.lang='en-IN';speechSynthesis.speak(u);
+  }catch(e){}
+}
+function tone(ok){
+  if(!D.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    var t=AC.currentTime;
+    (ok?[523,784]:[196]).forEach(function(fq,i){
+      var o=AC.createOscillator(),g=AC.createGain(),st=t+i*.12;
+      o.type=ok?'sine':'triangle';o.frequency.value=fq;
+      g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(.2,st+.02);g.gain.exponentialRampToValueAtTime(.0001,st+.25);
+      o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+.3);
+    });
+  }catch(e){}
+}
+
+/* ---------- screens ---------- */
+var app=document.getElementById('app'), Q=null, holdTimer=null, draftAva=AVATARS[0], screen='', pTab='progress', pConfirm='';
+var ICON_BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+var ICON_REPLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 4v5h5"/></svg>';
+var ICON_SOUND='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>';
+var ICON_MUTED='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>';
+function soundButtons(){
+  return '<span class="duo"><button class="icon'+(D.sound?'':' off')+'" data-act="say" aria-label="Hear the question again">'+ICON_REPLAY+'</button>'
+    +'<button class="icon" data-act="mute" aria-pressed="'+(!D.sound)+'" aria-label="'+(D.sound?'Turn sound off':'Turn sound on')+'">'+(D.sound?ICON_SOUND:ICON_MUTED)+'</button></span>';
+}
+var MASCOT='<svg class="mascot" viewBox="0 0 200 200" aria-hidden="true">'
+  +'<path d="M100 44c-8-20 6-34 22-30-2 16-8 26-22 30z" fill="#37C871"/>'
+  +'<ellipse cx="100" cy="118" rx="74" ry="68" fill="#FFB627"/>'
+  +'<ellipse cx="100" cy="186" rx="52" ry="6" fill="#000" opacity=".1"/>'
+  +'<circle cx="74" cy="106" r="15" fill="#fff"/><circle cx="126" cy="106" r="15" fill="#fff"/>'
+  +'<circle cx="78" cy="108" r="7" fill="#173D36"/><circle cx="130" cy="108" r="7" fill="#173D36"/>'
+  +'<path d="M78 140q22 20 44 0" fill="none" stroke="#173D36" stroke-width="6" stroke-linecap="round"/>'
+  +'<circle cx="52" cy="132" r="9" fill="#FF8A3D" opacity=".55"/><circle cx="148" cy="132" r="9" fill="#FF8A3D" opacity=".55"/></svg>';
+var HOLD='<button class="quiet hold" data-hold><span>Parents: press and hold</span></button>';
+function starSvg(on,i){return '<svg viewBox="-4 -4 108 108" class="'+(on?'on':'')+'" style="animation-delay:'+(i*.12)+'s" aria-hidden="true">'+SHAPES.star+'</svg>';}
+
+function picker(){
+  Q=null;hush();screen='picker';
+  if(!D.kids.length){addKid();return;}
+  app.innerHTML='<main class="home">'+MASCOT+'<h1>Dwizzle</h1><p class="sub">Who is playing?</p><div class="row">'
+    +D.kids.map(function(k){return '<button class="kid" data-kid="'+k.id+'">'+emo(k.avatar)+'<span>'+esc(k.name)+'</span></button>';}).join('')
+    +(D.kids.length<MAX_KIDS?'<button class="kid add" data-act="add"><span class="plus" aria-hidden="true">+</span><span>Add a child</span></button>':'')
+    +'</div>'+HOLD+'</main>';
+}
+function addKid(){
+  Q=null;screen='add';draftAva=AVATARS[D.kids.length%AVATARS.length];
+  var first=!D.kids.length;
+  app.innerHTML='<main class="home">'+(first?MASCOT+'<h1>Dwizzle</h1><p class="sub">Add a child to start</p>':'<h1>Add a child</h1>')
+    +'<label class="field">Child’s name<input type="text" id="nm" maxlength="12" autocomplete="off"></label>'
+    +'<div class="row" role="group" aria-label="Pick a friend">'
+    +AVATARS.map(function(a){return '<button class="ava'+(a===draftAva?' on':'')+'" data-ava="'+a+'" aria-pressed="'+(a===draftAva)+'" aria-label="Friend">'+emo(a)+'</button>';}).join('')
+    +'</div><p class="err" role="alert"></p>'
+    +'<div class="row"><button class="big" data-act="savekid">Save</button>'
+    +(first?'':'<button class="quiet" data-act="picker">Cancel</button>')+'</div></main>';
+}
+function saveKid(){
+  var name=(document.getElementById('nm').value||'').trim();
+  if(!name){app.querySelector('.err').textContent='Type the child’s name first.';return;}
+  var k=newKid(name,draftAva);D.kids.push(k);D.current=k.id;save();map();
+}
+
+function map(){
+  Q=null;hush();screen='map';
+  var p=kid();if(!p){picker();return;}
+  var rest=capped(p),i=0;
+  var h='<header class="top"><button class="who" data-act="picker" aria-label="Change player">'+emo(p.avatar)+esc(p.name)+'</button>'
+    +'<span class="chip">⭐ '+p.stars+'</span><span class="chip">🔥 '+p.streak+'</span><span class="sp"></span>'
+    +'<button class="quiet" data-act="book">Stickers</button>'+HOLD+'</header>'
+    +(rest?'<p class="rest">That’s all for today. See you tomorrow!</p>':'')+'<main class="mapwrap">';
+  LANDS.forEach(function(land){
+    h+='<section class="land"><h2>'+esc(land.name)+'</h2><div class="path">';
+    land.st.forEach(function(st){
+      var state=i<p.step?'done':i===p.step?'now':'locked';
+      h+='<button class="node '+state+'" data-node="'+i+'"'+(state==='locked'||rest?' disabled':'')
+        +' aria-label="DwizSheet '+(i+1)+(state==='done'?', finished':state==='now'?', play now':', locked')+'">'
+        +(state==='done'?emo(esc(st)):state==='now'?emo(p.avatar):'<span class="num">'+(i+1)+'</span>')+'</button>';
+      i++;
+    });
+    h+='</div></section>';
+  });
+  if(p.step>=STICKERS.length)h+='<section class="land"><h2>Keep playing</h2><div class="path"><button class="node now" data-node="-1"'+(rest?' disabled':'')+' aria-label="Play another DwizSheet">'+emo(p.avatar)+'</button></div></section>';
+  app.innerHTML=h+'</main>';
+  var now=app.querySelector('.node.now');
+  if(now&&now.scrollIntoView)now.scrollIntoView({inline:'center',block:'nearest'});
+  if(rest)say('That’s all for today. See you tomorrow!');
+  else if(p.sets===0)say('Hi '+p.name+'! Tap your friend to play.');
+}
+
+function book(){
+  var p=kid();if(!p){picker();return;}
+  screen='book';
+  var got=Math.min(p.step,STICKERS.length),i=0;
+  var h='<main class="page"><div class="head"><button class="icon" data-act="map" aria-label="Back to the map">'+ICON_BACK+'</button><h2>'+esc(p.name)+'’s stickers</h2></div>'
+    +'<p>'+got+' of '+STICKERS.length+' collected. Finish a DwizSheet on the map to win the next one.</p>';
+  LANDS.forEach(function(land){
+    h+='<h3>'+esc(land.name)+'</h3><div class="grid">'+land.st.map(function(st){
+      var has=i++<p.step;return '<div class="stk'+(has?'':' no')+'">'+emo(esc(st))+'</div>';}).join('')+'</div>';
+  });
+  app.innerHTML=h+'</main>';
+}
+
+function startSet(node){
+  var p=kid();if(!p||capped(p))return;
+  var r=p.resume;
+  if(r&&r.node===node&&Array.isArray(r.list)&&r.list.length){
+    Q={list:r.list,i:r.i,stars:r.stars,node:node,t0:Date.now()-(r.t||0)*1000};screen='play';
+    if(Q.i>=Q.list.length)finish();else nextQ(r.cur);
+    return;
+  }
+  var sheet=node>=0?SHEETS[node]:null;
+  var list=sheet?sheet.questions:sample(SKILLS,SET_SIZE).map(function(k){return{puzzle:k,level:0};});
+  Q={list:list,i:0,stars:0,node:node,t0:Date.now()};screen='play';
+  nextQ();
+}
+function keep(withQuestion){
+  var p=kid();if(!p||!Q)return;
+  p.resume={node:Q.node,list:Q.list,i:Q.i,stars:Q.stars,t:Math.round((Date.now()-Q.t0)/1000),cur:withQuestion?Q.cur:null};
+  save();
+}
+function nextQ(saved){
+  var it=Q.list[Q.i],p=kid(),cur;
+  if(saved){cur=saved;if(cur.memory){cur.open=[];cur.cards.forEach(function(c){c.up=c.done;});}}
+  else if(it.puzzle==='pick')cur=pickQ(it);
+  else{cur=GEN[it.puzzle](it.level||p.skills[it.puzzle].level);cur.skill=it.puzzle;}
+  Q.cur=cur;
+  if(cur.options&&!saved)cur.options=shuffle(cur.options);
+  Q.tries=0;Q.lock=false;
+  var dots='';for(var i=0;i<Q.list.length;i++)dots+='<li class="'+(i<Q.i?'done':i===Q.i?'now':'')+'"></li>';
+  var body;
+  if(cur.memory){
+    var cols=cur.cards.length===6?3:4;
+    body='<div class="opts" style="max-width:calc('+cols+'*var(--t) + '+(cols-1)+'*var(--gap) + 4px)">'
+      +cur.cards.map(function(c,i){return '<button class="opt card'+(c.done?' up right':'')+'" data-i="'+i+'" aria-label="Card '+(i+1)+'">'+emo(c.f)+'</button>';}).join('')+'</div>';
+  }else{
+    body=(cur.stim?'<div class="stim">'+cur.stim+'</div>':'')+'<div class="opts">'
+      +cur.options.map(function(o,i){return '<button class="opt'+(o.wide?' wide':'')+'" data-i="'+i+'" aria-label="'+esc(o.t||'Choice '+(i+1))+'">'+o.h+'</button>';}).join('')+'</div>';
+  }
+  app.innerHTML='<header class="bar">'
+    +'<button class="icon" data-act="map" aria-label="Back to the map">'+ICON_BACK+'</button>'
+    +'<ol class="dots" aria-label="Question '+(Q.i+1)+' of '+Q.list.length+'">'+dots+'</ol>'
+    +soundButtons()+'</header>'
+    +'<main class="play"><p class="prompt">'+esc(cur.prompt)+'</p>'+body+'</main>';
+  keep(true);say(cur.prompt);
+}
+function complete(firstTry,missed){
+  var p=kid(),sk=Q.cur.skill?p.skills[Q.cur.skill]:null,session=Q,rec=todayRec(p);
+  Q.lock=true;rec.q++;
+  if(firstTry){Q.stars++;p.stars++;rec.f++;}
+  if(sk){
+    sk.n++;
+    if(firstTry){sk.first++;sk.up++;sk.down=0;if(sk.up>=2&&sk.level<3){sk.level++;sk.up=0;}}
+    else{sk.down++;sk.up=0;if(sk.down>=2&&sk.level>1){sk.level--;sk.down=0;}}
+  }
+  keep(false);p.resume.i=Q.i+1;save();say(missed?'Good try!':pick(PRAISE));
+  setTimeout(function(){
+    if(Q!==session)return;
+    Q.i++;if(Q.i<Q.list.length)nextQ();else finish();
+  },missed?2200:1400);
+}
+function answer(i,btn){
+  if(!Q||Q.lock||btn.disabled)return;
+  if(Q.cur.options[i].ok){
+    btn.classList.add('right');tone(true);complete(true);
+  }else{
+    btn.classList.add('wrong');tone(false);
+    var idx=Q.cur.options.findIndex(function(x){return x.ok;});
+    var all=app.querySelectorAll('.opt');if(all[idx])all[idx].classList.add('right');
+    complete(false,true);
+  }
+}
+function flip(i,btn){
+  if(!Q||Q.lock)return;
+  var m=Q.cur,c=m.cards[i];
+  if(c.up||c.done||m.open.length>=2)return;
+  c.up=true;btn.classList.add('up');m.open.push(i);
+  if(m.open.length<2)return;
+  var a=m.open[0],b=m.open[1],session=Q,btns=app.querySelectorAll('.card');
+  if(m.cards[a].f===m.cards[b].f){
+    m.cards[a].done=m.cards[b].done=true;m.open=[];
+    btns[a].classList.add('right');btns[b].classList.add('right');tone(true);
+    if(m.cards.every(function(x){return x.done;}))complete(m.miss<=m.pairs);else keep(true);
+  }else{
+    m.miss++;tone(false);keep(true);
+    setTimeout(function(){
+      if(Q!==session||Q.cur!==m)return;
+      [a,b].forEach(function(k){m.cards[k].up=false;btns[k].classList.remove('up');});
+      m.open=[];
+    },900);
+  }
+}
+function finish(){
+  var p=kid(),today=dayKey(0),prize=null,rec=todayRec(p),total=Q.list.length;
+  if(p.last!==today){p.streak=p.last===dayKey(-1)?p.streak+1:1;p.last=today;}
+  p.resume=null;p.sets++;rec.s++;rec.m+=Math.min(900,Math.max(0,Math.round((Date.now()-Q.t0)/1000)));screen='done';
+  if(Q.node===p.step&&p.step<STICKERS.length){prize=STICKERS[p.step];p.step++;}
+  save();
+  var stars='';for(var i=0;i<total;i++)stars+=starSvg(i<Q.stars,i);
+  var n=Q.stars,title='DwizSheet '+(Q.node>=0?(Q.node+1)+' ':'')+'done!';
+  var next=Q.node>=0&&Q.node+1<STICKERS.length?Q.node+1:-1,rest=capped(p);Q=null;
+  app.innerHTML='<main class="home"><h1>'+title+'</h1>'
+    +'<div class="won" role="img" aria-label="'+n+' of '+total+' stars">'+stars+'</div>'
+    +(prize?'<div class="prize">'+emo(prize)+'<span>New sticker!</span></div>':'')
+    +'<div class="row">'+(rest?'':'<button class="big" data-node="'+next+'">Next DwizSheet</button>')
+    +'<button class="'+(rest?'big':'quiet')+'" data-act="map">Back to the map</button></div></main>';
+  say('All done! You got '+plural(n,'star')+'.'+(prize?' And a new sticker!':''));
+}
+
+function insights(p){
+  var strong=[],weak=[],seen=false;
+  SKILLS.forEach(function(k){
+    var x=p.skills[k];if(x.n<5)return;
+    seen=true;var acc=x.first/x.n;
+    if(acc>=.8&&x.level>=2)strong.push(k);else if(acc<.55)weak.push(k);
+  });
+  if(!seen)return '<p>After a few more DwizSheets, this page will show what '+esc(p.name)+' finds easy and where a little practice would help.</p>';
+  var h='';
+  if(strong.length)h+='<p><b>Doing well:</b> '+strong.map(function(k){return SKILL_NAMES[k];}).join(', ')+'.</p>';
+  weak.forEach(function(k){h+='<p><b>Practise together: '+SKILL_NAMES[k]+'.</b> '+TIPS[k]+'</p>';});
+  return h||'<p>'+esc(p.name)+' is moving steadily through every kind of puzzle.</p>';
+}
+function openParents(){
+  pTab='progress';pConfirm='';
+  if(!kid()&&D.kids.length)D.current=D.kids[0].id;
+  parents();
+}
+function parents(){
+  Q=null;hush();screen='parents';
+  var p=kid();
+  var h='<main class="page"><div class="head"><button class="icon" data-act="'+(p?'map':'picker')+'" aria-label="Back">'+ICON_BACK+'</button><h2>For parents</h2></div>'
+    +'<div class="tabs">'+[['progress','Progress'],['children','Children'],['settings','Settings']].map(function(t){
+      return '<button class="quiet'+(pTab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-pressed="'+(pTab===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>';
+  var chips=D.kids.length>1&&pTab!=='settings'?'<div class="row tools">'+D.kids.map(function(k){
+      return '<button class="quiet'+(p&&k.id===p.id?' on':'')+'" data-view="'+k.id+'">'+esc(k.name)+'</button>';}).join('')+'</div>':'';
+
+  if(pTab==='progress'){
+    if(!p)h+='<p>Add a child to see their progress here.</p>';
+    else{
+      var mins=0,sheets=0,qs=0,fs=0,max=1,days=[],d,r;
+      for(var o=-6;o<=0;o++){
+        r=dayRec(p,o);d=new Date();d.setDate(d.getDate()+o);
+        days.push({n:r.s,l:DAY_NAMES[d.getDay()]});
+        mins+=r.m;sheets+=r.s;qs+=r.q;fs+=r.f;if(r.s>max)max=r.s;
+      }
+      h+=chips+'<div class="tiles">'
+        +'<div class="tile"><b>'+p.sets+'</b><span>DwizSheets finished</span></div>'
+        +'<div class="tile"><b>'+p.stars+'</b><span>stars</span></div>'
+        +'<div class="tile"><b>'+Math.min(p.step,STICKERS.length)+' of '+STICKERS.length+'</b><span>stickers</span></div>'
+        +'<div class="tile"><b>'+p.streak+'</b><span>'+(p.streak===1?'day':'days')+' in a row</span></div>'
+        +'<div class="tile"><b>'+Math.round(mins/60)+'</b><span>minutes this week</span></div>'
+        +'<div class="tile"><b>'+(qs?Math.round(100*fs/qs)+'%':'–')+'</b><span>answered right this week</span></div></div>'
+        +'<h3>DwizSheets in the last 7 days</h3>'
+        +'<div class="week" role="img" aria-label="'+plural(sheets,'DwizSheet')+' finished in the last 7 days">'
+        +days.map(function(x){return '<div class="day"><span>'+(x.n||'')+'</span><div class="col"><span class="barv'+(x.n?' has':'')+'" style="height:'+Math.round(100*x.n/max)+'%"></span></div><span>'+x.l+'</span></div>';}).join('')+'</div>'
+        +'<h3>How '+esc(p.name)+' is doing</h3>'+insights(p)
+        +'<h3>Every puzzle type</h3><div class="scroll"><table><thead><tr><th>Puzzle</th><th>Level</th><th>Answered</th><th>Answered right</th></tr></thead><tbody>'
+        +SKILLS.map(function(k){var x=p.skills[k];
+          return '<tr><td>'+SKILL_NAMES[k]+'</td><td>'+LEVEL_NAMES[x.level]+'</td><td>'+x.n+'</td><td>'+(x.n?Math.round(100*x.first/x.n)+'%':'–')+'</td></tr>';}).join('')
+        +'</tbody></table></div><p>Each puzzle type gets harder after two right answers in a row and easier after two misses.</p>';
+    }
+  }else if(pTab==='children'){
+    h+=chips;
+    if(p){
+      h+='<div class="row tools"><label class="field">Name<input type="text" id="rn" maxlength="12" autocomplete="off" value="'+esc(p.name)+'"></label>'
+        +'<button class="quiet" data-act="rename">Save name</button></div><div class="row tools">';
+      if(pConfirm==='reset')h+='<span>Erase '+esc(p.name)+'’s stars, stickers and levels?</span><button class="quiet" data-act="doreset">Erase progress</button><button class="quiet" data-act="cancel">Keep progress</button>';
+      else if(pConfirm==='remove')h+='<span>Remove '+esc(p.name)+' and all their progress?</span><button class="quiet" data-act="doremove">Remove child</button><button class="quiet" data-act="cancel">Keep child</button>';
+      else h+='<button class="quiet" data-act="reset">Reset progress</button><button class="quiet" data-act="remove">Remove child</button>';
+      h+='</div>';
+    }
+    h+='<div class="row tools">'+(D.kids.length<MAX_KIDS?'<button class="quiet" data-act="add">Add a child</button>':'<span>This device has the most children it can hold ('+MAX_KIDS+').</span>')+'</div>';
+  }else{
+    h+='<h3>Sound</h3><div class="row tools"><button class="quiet" data-act="sound">Sound: '+(D.sound?'on':'off')+'</button></div>'
+      +'<h3>DwizSheets each child can play in a day</h3><div class="row tools">'
+      +[0,1,2,3].map(function(n){return '<button class="quiet'+(D.limit===n?' on':'')+'" data-limit="'+n+'" aria-pressed="'+(D.limit===n)+'">'+(n?n:'No limit')+'</button>';}).join('')+'</div>'
+      +'<h3>New DwizSheets</h3><p>'+plural(STICKERS.length,'DwizSheet')+' on this device'+(CONTENT.updated?', updated '+esc(CONTENT.updated):'')
+      +'. Dwizzle looks for new ones each time it opens with an internet connection.'+(contentStatus?' <b>'+contentStatus+'</b>':'')+'</p>'
+      +'<div class="row tools"><button class="quiet" data-act="check">Check for new DwizSheets</button></div>'
+      +'<h3>Privacy</h3><p>Dwizzle has no ads and no accounts. Children’s names and progress are saved on this device only and are never sent anywhere.</p>';
+  }
+  app.innerHTML=h+'</main>';
+}
+
+/* ---------- input ---------- */
+app.addEventListener('click',function(ev){
+  var t=ev.target,el;
+  if((el=t.closest('.opt'))){if(el.classList.contains('card'))flip(+el.dataset.i,el);else answer(+el.dataset.i,el);return;}
+  if((el=t.closest('[data-node]'))){if(!el.disabled)startSet(+el.dataset.node);return;}
+  if((el=t.closest('[data-kid]'))){D.current=el.dataset.kid;save();map();return;}
+  if((el=t.closest('[data-view]'))){D.current=el.dataset.view;pConfirm='';save();parents();return;}
+  if((el=t.closest('[data-tab]'))){pTab=el.dataset.tab;pConfirm='';parents();return;}
+  if((el=t.closest('[data-limit]'))){D.limit=+el.dataset.limit;save();parents();return;}
+  if((el=t.closest('[data-ava]'))){
+    draftAva=el.dataset.ava;
+    app.querySelectorAll('.ava').forEach(function(b){var on=b===el;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+    return;
+  }
+  el=t.closest('[data-act]');if(!el)return;
+  var a=el.dataset.act,p=kid();
+  if(a==='map')map();
+  else if(a==='picker')picker();
+  else if(a==='add')addKid();
+  else if(a==='savekid')saveKid();
+  else if(a==='book')book();
+  else if(a==='say'){if(Q)say(Q.cur.prompt);}
+  else if(a==='mute'){
+    D.sound=!D.sound;save();
+    var duo=app.querySelector('.duo');if(duo)duo.outerHTML=soundButtons();
+    if(!D.sound)hush();else if(Q)say(Q.cur.prompt);
+  }
+  else if(a==='cancel'){pConfirm='';parents();}
+  else if(a==='check')fetchContent(true);
+  else if(a==='sound'){D.sound=!D.sound;save();parents();}
+  else if(a==='reset'||a==='remove'){pConfirm=a;parents();}
+  else if(a==='rename'&&p){var v=(document.getElementById('rn').value||'').trim();if(v){p.name=v;save();}parents();}
+  else if(a==='doreset'&&p){p.stars=p.sets=p.streak=p.step=0;p.last='';p.skills=fixSkills();p.days={};p.resume=null;pConfirm='';save();parents();}
+  else if(a==='doremove'&&p){
+    D.kids=D.kids.filter(function(k){return k!==p;});D.current=D.kids.length?D.kids[0].id:null;pConfirm='';save();
+    if(D.kids.length)parents();else picker();
+  }
+});
+app.addEventListener('keydown',function(ev){
+  if(ev.key==='Enter'&&ev.target.id==='nm')saveKid();
+  var h=ev.target.closest&&ev.target.closest('[data-hold]');
+  if(h&&(ev.key===' '||ev.key==='Enter')&&!ev.repeat){ev.preventDefault();holdStart(h);}
+});
+function holdStart(el){
+  if(holdTimer)return;
+  el.classList.add('holding');
+  holdTimer=setTimeout(function(){holdTimer=null;openParents();},3000);
+}
+function holdEnd(){
+  if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}
+  var el=app.querySelector('.hold');if(el)el.classList.remove('holding');
+}
+app.addEventListener('pointerdown',function(ev){var h=ev.target.closest('[data-hold]');if(h)holdStart(h);});
+['pointerup','pointercancel','pointerleave'].forEach(function(n){app.addEventListener(n,holdEnd,true);});
+app.addEventListener('keyup',holdEnd);
+app.addEventListener('contextmenu',function(ev){if(ev.target.tagName!=='INPUT')ev.preventDefault();});
+
+picker();
+fetchContent(false);
+})();
+</script>
+</body>
+</html>
