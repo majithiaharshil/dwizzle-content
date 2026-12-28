@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "updated": "14 Dec 2026",
+  "version": 3,
+  "updated": "28 Dec 2026",
   "lands": [
     { "name": "Garden", "stickers": ["🌻", "🦋", "🐞", "🐝", "🌷", "🐌"] },
     { "name": "Ocean",  "stickers": ["🐠", "🐙", "🐬", "🦀", "🐳", "🐚"] },
@@ -13,12 +13,78 @@
       "sheets": [
         {
           "questions": [
-            { "puzzle": "pick", "ask": "Which animal gives us milk?", "options": ["🐄", "🐓", "🐖"], "answer": "🐄" },
-            { "puzzle": "pick", "ask": "Which one lays eggs?", "options": ["🐑", "🐓", "🐴"], "answer": "🐓" },
-            { "puzzle": "count", "level": 1 },
-            { "puzzle": "pattern" },
+            { "puzzle": "pick", "ask": "Which animal gives us milk?", "options": ["🐄", "🐓", "🐖"], "answer": "🐄", "skill": "odd" },
+            { "puzzle": "pick", "ask": "Which one lays eggs?", "options": ["🐑", "🐓", "🐴"], "answer": "🐓", "skill": "odd" },
+            { "puzzle": "count", "level": 2 },
+            { "puzzle": "pattern", "level": 2 },
             { "puzzle": "pick", "ask": "Which one is a machine?", "options": ["🚜", "🐖", "🐑", "🐴"], "answer": "🚜", "skill": "odd" },
-            { "puzzle": "memory" }
+            { "puzzle": "compare", "level": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Challenge",
+      "stickers": ["🧩", "🔍", "🧠", "🏆", "🗺️", "🥇"],
+      "sheets": [
+        {
+          "questions": [
+            { "puzzle": "pattern", "level": 3 },
+            { "puzzle": "count", "level": 3 },
+            { "puzzle": "compare", "level": 3 },
+            { "puzzle": "pick", "ask": "Two stars and two stars. How many stars?", "show": ["⭐", "⭐", "⭐", "⭐"], "options": ["3", "4", "5", "6"], "answer": "4", "skill": "count" },
+            { "puzzle": "odd", "level": 3 },
+            { "puzzle": "memory", "level": 3 }
+          ]
+        },
+        {
+          "questions": [
+            { "puzzle": "pick", "ask": "Start with 3 apples. Add 2. How many?", "show": ["🍎", "🍎", "🍎", "+", "🍎", "🍎"], "options": ["4", "5", "6"], "answer": "5", "skill": "count" },
+            { "puzzle": "size", "level": 3 },
+            { "puzzle": "pattern", "level": 3 },
+            { "puzzle": "shadow", "level": 3 },
+            { "puzzle": "pick", "ask": "Which box has the fewest?", "show": ["🍓", "🍓", "🍓"], "options": ["3 berries", "5 berries", "7 berries"], "answer": "3 berries", "skill": "compare" },
+            { "puzzle": "memory", "level": 3 }
+          ]
+        },
+        {
+          "questions": [
+            { "puzzle": "count", "level": 3 },
+            { "puzzle": "odd", "level": 3 },
+            { "puzzle": "pick", "ask": "What comes next: 2, 4, 6, ?", "show": ["2", "4", "6", "?"], "options": ["7", "8", "9", "10"], "answer": "8", "skill": "pattern" },
+            { "puzzle": "compare", "level": 3 },
+            { "puzzle": "size", "level": 3 },
+            { "puzzle": "pattern", "level": 3 }
+          ]
+        },
+        {
+          "questions": [
+            { "puzzle": "pick", "ask": "Find the one that is not a vehicle.", "options": ["🚗", "🚌", "🚲", "🐟"], "answer": "🐟", "skill": "odd" },
+            { "puzzle": "shadow", "level": 3 },
+            { "puzzle": "count", "level": 3 },
+            { "puzzle": "pick", "ask": "Remove 2 from 6. How many are left?", "show": ["🍎", "🍎", "🍎", "🍎", "🍎", "🍎"], "options": ["2", "3", "4", "5"], "answer": "4", "skill": "count" },
+            { "puzzle": "pattern", "level": 3 },
+            { "puzzle": "compare", "level": 3 }
+          ]
+        },
+        {
+          "questions": [
+            { "puzzle": "memory", "level": 3 },
+            { "puzzle": "pattern", "level": 3 },
+            { "puzzle": "pick", "ask": "Which shape has three sides?", "options": ["circle", "square", "triangle", "star"], "answer": "triangle", "skill": "odd" },
+            { "puzzle": "count", "level": 3 },
+            { "puzzle": "size", "level": 3 },
+            { "puzzle": "pick", "ask": "A box has 5 stars. 1 rolls away. How many stay?", "show": ["⭐", "⭐", "⭐", "⭐", "⭐"], "options": ["3", "4", "5", "6"], "answer": "4", "skill": "count" }
+          ]
+        },
+        {
+          "questions": [
+            { "puzzle": "odd", "level": 3 },
+            { "puzzle": "compare", "level": 3 },
+            { "puzzle": "pick", "ask": "Put these in order. Which comes last: 7, 3, 5?", "show": ["7", "3", "5"], "options": ["3", "5", "7"], "answer": "7", "skill": "pattern" },
+            { "puzzle": "count", "level": 3 },
+            { "puzzle": "shadow", "level": 3 },
+            { "puzzle": "memory", "level": 3 }
           ]
         }
       ]
