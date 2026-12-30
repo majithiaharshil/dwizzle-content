@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "updated": "28 Dec 2026",
+  "version": 4,
+  "updated": "30 Dec 2026",
   "lands": [
     { "name": "Garden", "stickers": ["🌻", "🦋", "🐞", "🐝", "🌷", "🐌"] },
     { "name": "Ocean",  "stickers": ["🐠", "🐙", "🐬", "🦀", "🐳", "🐚"] },
@@ -85,6 +85,72 @@
             { "puzzle": "count", "level": 3 },
             { "puzzle": "shadow", "level": 3 },
             { "puzzle": "memory", "level": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dinosaurs",
+      "stickers": ["🦖", "🦕", "🐣", "🌋", "🌿", "🐾"],
+      "sheets": [
+        {
+          "questions": [
+            { "puzzle": "pick", "ask": "Three eggs hatch, then two more. How many hatch?", "show": ["3", "+", "2"], "options": ["4", "5", "6"], "answer": "5", "skill": "count" },
+            { "puzzle": "pick", "ask": "Seven eggs are here. Two hatch. How many stay in shells?", "show": ["7", "-2"], "options": ["4", "5", "6"], "answer": "5", "skill": "count" },
+            { "puzzle": "pick", "ask": "Each dino has two horns. How many horns for three dinos?", "show": ["🦖", "🦖", "🦖"], "options": ["5", "6", "8"], "answer": "6", "skill": "count" },
+            { "puzzle": "pick", "ask": "What comes next: 🦖, 🐾, 🦖, ?", "show": ["🦖", "🐾", "🦖", "?"], "options": ["🦖", "🐾", "🐣"], "answer": "🐾", "skill": "pattern" },
+            { "puzzle": "pick", "ask": "Two nests have four eggs each. How many eggs?", "show": ["4", "+", "4"], "options": ["6", "8", "10"], "answer": "8", "skill": "count" },
+            { "puzzle": "pick", "ask": "Which number is even and greater than five?", "options": ["5", "6", "9"], "answer": "6", "skill": "odd" }
+          ]
+        },
+        {
+          "questions": [
+            { "puzzle": "pick", "ask": "Count by twos: 2, 4, 6. What comes next?", "show": ["2", "4", "6", "?"], "options": ["7", "8", "10"], "answer": "8", "skill": "pattern" },
+            { "puzzle": "pick", "ask": "A herd has 5 dinos. 2 walk away, then 3 join. How many now?", "show": ["🦕", "🦕", "🦕", "🦕", "🦕", "-2", "+3"], "options": ["5", "6", "8"], "answer": "6", "skill": "count" },
+            { "puzzle": "pick", "ask": "Which trail has more prints: 3 pairs or 5 prints?", "options": ["3 pairs", "5 prints", "same"], "answer": "3 pairs", "skill": "compare" },
+            { "puzzle": "pick", "ask": "A dino finds 8 leaves and eats 3. How many are left?", "show": ["🌿", "🌿", "🌿", "🌿", "🌿", "🌿", "🌿", "🌿"], "options": ["4", "5", "6"], "answer": "5", "skill": "count" },
+            { "puzzle": "pick", "ask": "What comes next: egg, egg, chick, egg, egg, ?", "show": ["egg", "egg", "🐣", "egg", "egg", "?"], "options": ["egg", "🐣", "🦖"], "answer": "🐣", "skill": "pattern" },
+            { "puzzle": "pick", "ask": "Four dinos have two feet each. How many feet?", "show": ["🦖", "🦖", "🦖", "🦖"], "options": ["6", "8", "10"], "answer": "8", "skill": "count" }
+          ]
+        },
+        {
+          "questions": [
+            { "puzzle": "pick", "ask": "You find 4 fossils, then 2 more. How many found?", "show": ["4", "+", "2"], "options": ["5", "6", "8"], "answer": "6", "skill": "count" },
+            { "puzzle": "pick", "ask": "Nine fossils are split into groups of three. How many groups?", "show": ["3", "3", "3"], "options": ["2", "3", "4"], "answer": "3", "skill": "count" },
+            { "puzzle": "pick", "ask": "Which is smallest: 12, 9, or 11?", "options": ["12", "9", "11"], "answer": "9", "skill": "compare" },
+            { "puzzle": "pick", "ask": "What comes next: 5, 10, 15, ?", "show": ["5", "10", "15", "?"], "options": ["18", "20", "25"], "answer": "20", "skill": "pattern" },
+            { "puzzle": "pick", "ask": "Six bones are shared by 2 dinos equally. How many each?", "show": ["6", "÷", "2"], "options": ["2", "3", "4"], "answer": "3", "skill": "count" },
+            { "puzzle": "pick", "ask": "A fossil is under a leaf, not beside the rock. Which spot?", "options": ["under leaf", "by rock", "in nest"], "answer": "under leaf", "skill": "odd" }
+          ]
+        },
+        {
+          "questions": [
+            { "puzzle": "pick", "ask": "The herd has 6 dinos. 2 are asleep. How many are awake?", "show": ["🦖", "🦖", "🦖", "🦖", "🦖", "🦖"], "options": ["3", "4", "5"], "answer": "4", "skill": "count" },
+            { "puzzle": "pick", "ask": "Three nests hold 2 eggs each. How many eggs altogether?", "show": ["2", "+", "2", "+", "2"], "options": ["5", "6", "8"], "answer": "6", "skill": "count" },
+            { "puzzle": "pick", "ask": "What comes next: 🌿, 🌿, 🐾, 🌿, 🌿, ?", "show": ["🌿", "🌿", "🐾", "🌿", "🌿", "?"], "options": ["🌿", "🐾", "🐣"], "answer": "🐾", "skill": "pattern" },
+            { "puzzle": "pick", "ask": "A dino walks 4 steps, then 5. How many steps?", "show": ["🐾", "🐾", "🐾", "🐾", "+", "🐾", "🐾", "🐾", "🐾", "🐾"], "options": ["8", "9", "10"], "answer": "9", "skill": "count" },
+            { "puzzle": "pick", "ask": "Which number is between 7 and 9?", "options": ["6", "8", "10"], "answer": "8", "skill": "pattern" },
+            { "puzzle": "pick", "ask": "Two dinos find 3 leaves each. How many leaves total?", "show": ["🌿", "🌿", "🌿", "+", "🌿", "🌿", "🌿"], "options": ["5", "6", "9"], "answer": "6", "skill": "count" }
+          ]
+        },
+        {
+          "questions": [
+            { "puzzle": "pick", "ask": "A volcano has 9 rocks. 3 roll away. Then 2 return. How many?", "show": ["9", "-3", "+2"], "options": ["7", "8", "9"], "answer": "8", "skill": "count" },
+            { "puzzle": "pick", "ask": "The path is 🐾, 🐾, 🌿, 🐾, 🐾, 🌿. What is next?", "show": ["🐾", "🐾", "🌿", "🐾", "🐾", "🌿", "?"], "options": ["🐾", "🌿", "🐣"], "answer": "🐾", "skill": "pattern" },
+            { "puzzle": "pick", "ask": "There are 4 red rocks and 3 gray rocks. How many rocks?", "show": ["4", "+", "3"], "options": ["6", "7", "8"], "answer": "7", "skill": "count" },
+            { "puzzle": "pick", "ask": "Which is heavier: a big rock or a tiny leaf?", "options": ["big rock", "tiny leaf", "same"], "answer": "big rock", "skill": "compare" },
+            { "puzzle": "pick", "ask": "A dino needs 8 leaves. It has 5. How many more?", "show": ["🌿", "🌿", "🌿", "🌿", "🌿"], "options": ["2", "3", "4"], "answer": "3", "skill": "count" },
+            { "puzzle": "pick", "ask": "Which comes first in order: egg, hatchling, or adult dino?", "options": ["egg", "hatchling", "adult"], "answer": "egg", "skill": "pattern" }
+          ]
+        },
+        {
+          "questions": [
+            { "puzzle": "pick", "ask": "Three dinos have 2 horns each. One loses a horn. How many now?", "show": ["🦖", "🦖", "🦖"], "options": ["5", "6", "7"], "answer": "5", "skill": "count" },
+            { "puzzle": "pick", "ask": "Find the missing number: 3, 6, 9, ?", "show": ["3", "6", "9", "?"], "options": ["10", "12", "15"], "answer": "12", "skill": "pattern" },
+            { "puzzle": "pick", "ask": "Two groups have 4 dinos each. One dino leaves. How many remain?", "show": ["🦕", "🦕", "🦕", "🦕", "+", "🦕", "🦕", "🦕", "🦕", "-1"], "options": ["6", "7", "8"], "answer": "7", "skill": "count" },
+            { "puzzle": "pick", "ask": "A dino sees 5 eggs, then finds 5 more. How many in all?", "show": ["5", "+", "5"], "options": ["9", "10", "11"], "answer": "10", "skill": "count" },
+            { "puzzle": "pick", "ask": "Which number is odd and less than 6?", "options": ["4", "5", "8"], "answer": "5", "skill": "odd" },
+            { "puzzle": "pick", "ask": "A dino has 10 berries. It eats 4, then finds 2. How many?", "show": ["🍓", "🍓", "🍓", "🍓", "🍓", "🍓", "🍓", "🍓", "🍓", "🍓"], "options": ["6", "8", "9"], "answer": "8", "skill": "count" }
           ]
         }
       ]
